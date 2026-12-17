@@ -1,0 +1,18 @@
+[package]
+name = "sudo_tweak"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+eframe = { version = "0.38.0", default-features = false, features = ["default_fonts", "glow"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+rfd = "0.18.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sysinfo = "0.40.5"
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_System_Services", "Win32_System_LibraryLoader", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_OpenGL"] }
+winreg = "0.56.0"
+
+[build-dependencies]
+winres = "0.1.12"
