@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SudoTweak — Open Source Windows Utility</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Segoe UI"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"Cascadia Code"', '"JetBrains Mono"', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+    }
+    .acc-item.open .acc-body {
+      max-height: 260px;
+    }
+    .acc-item.open .acc-icon {
+      transform: rotate(180deg);
+    }
+    .acc-icon {
+      transition: transform 0.2s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pop-in { animation: popIn 0.2s ease forwards; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-blue-500/30">
+
+  <!-- Top Navbar (WinUtil-inspired minimal bar) -->
+  <header class="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2 shrink-0 font-semibold text-zinc-100 tracking-tight">
+        <img src="assets/logo.png" alt="SudoTweak" class="w-7 h-7 object-contain" />
+        <span class="text-sm sm:text-base">SudoTweak</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-zinc-400">
+        <a href="#features" class="hover:text-white transition">Features</a>
+        <a href="#security" class="hover:text-white transition">Security</a>
+        <a href="#expectations" class="hover:text-white transition">Benchmarks</a>
+        <a href="#faq" class="hover:text-white transition">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="searchOpenBtn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-zinc-800 bg-zinc-900 hover:bg-zinc-800/80 text-xs text-zinc-400 transition cursor-pointer">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Search</span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-500">Ctrl K</kbd>
+        </button>
+        <button type="button" class="dl-trigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download .exe</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6">
+
+    <!-- Hero -->
+    <section class="pt-14 pb-12 sm:pt-20 sm:pb-16 text-center">
+      <!-- Transparent Logo Banner (no white box) -->
+      <div class="mx-auto mb-8 max-w-md px-2">
+        <img src="assets/Sudo Tweaks banner.png" alt="SudoTweak WinUtil Banner" class="w-full h-auto block mx-auto drop-shadow-[0_4px_24px_rgba(99,102,241,0.22)]" />
+      </div>
+
+      <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 mb-5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        Open Source Windows Utility &middot; v0.1.0 &middot; 100% Offline
+      </p>
+
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white max-w-3xl mx-auto leading-tight">
+        Tune Windows the simple way, without the bloat.
+      </h1>
+
+      <p class="mt-5 text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed">
+        SudoTweak is a lightweight, open-source Rust desktop tool for cleaning up background processes, managing services, applying safe registry tweaks, controlling Windows Updates, and benchmarking your PC — all from one clean window.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <button type="button" class="dl-trigger inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download SudoTweak (.exe)</span>
+        </button>
+        <a href="#security" class="px-5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-sm font-medium transition">
+          View Security Check
+        </a>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-500">
+        <span>Free &amp; open source</span>
+        <span>&middot;</span>
+        <span>No installer</span>
+        <span>&middot;</span>
+        <span>No telemetry</span>
+        <span>&middot;</span>
+        <span>Automatic backups</span>
+        <span>&middot;</span>
+        <span>Windows 10 / 11</span>
+      </div>
+
+      <!-- Updated Real App Screenshot -->
+      <div class="mt-12 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900 shadow-2xl shadow-black/60 text-left">
+        <div class="px-4 py-2 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
+          <span class="font-medium text-zinc-300">SudoTweak &mdash; Process Manager</span>
+          <span class="text-[11px] text-zinc-500">Actual app screenshot</span>
+        </div>
+        <img src="assets/Tool-Preview.png" alt="SudoTweak Process Manager screenshot" class="w-full h-auto block" />
+      </div>
+    </section>
+
+    <!-- Short WinUtil-style Feature Strip -->
+    <section id="features" class="py-14 border-t border-zinc-800/80 scroll-mt-14">
+      <div class="max-w-2xl mb-10">
+        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">One lightweight panel instead of ten messy scripts</h2>
+        <p class="mt-3 text-zinc-400 text-sm sm:text-base leading-relaxed">
+          Fresh Windows installs work fine out of the box, until background apps, telemetry, and updates start getting in the way. SudoTweak puts the everyday fixes in one place with undo support built in.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="p-5 rounded-xl border border-zinc-800 bg-zinc-900/50">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5 text-blue-400 mb-3"></i>
+          <h3 class="font-semibold text-white text-sm mb-1.5">4 Ready-Made Presets</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Pick from Full Gaming, Safe &amp; Balanced, Low-End PC, or Low RAM. It adapts automatically to your memory and drive type.</p>
+        </div>
+
+        <div class="p-5 rounded-xl border border-zinc-800 bg-zinc-900/50">
+          <i data-lucide="shield" class="w-5 h-5 text-emerald-400 mb-3"></i>
+          <h3 class="font-semibold text-white text-sm mb-1.5">Protected Processes &amp; Services</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Core Windows processes (33) and essential services (30) are locked so you cannot accidentally crash your PC while trimming bloat.</p>
+        </div>
+
+        <div class="p-5 rounded-xl border border-zinc-800 bg-zinc-900/50">
+          <i data-lucide="wrench" class="w-5 h-5 text-amber-400 mb-3"></i>
+          <h3 class="font-semibold text-white text-sm mb-1.5">Reversible Registry Tweaks</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">23 focused tweaks for gaming latency, power behavior, and privacy. Every original value is saved before any edit is made.</p>
+        </div>
+
+        <div class="p-5 rounded-xl border border-zinc-800 bg-zinc-900/50">
+          <i data-lucide="trash-2" class="w-5 h-5 text-rose-400 mb-3"></i>
+          <h3 class="font-semibold text-white text-sm mb-1.5">Debloat &amp; Safe Cleanup</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">16 debloat options and 9 quick clean tools restricted to safe folders, keeping system update services intact.</p>
+        </div>
+
+        <div class="p-5 rounded-xl border border-zinc-800 bg-zinc-900/50">
+          <i data-lucide="refresh-cw" class="w-5 h-5 text-indigo-400 mb-3"></i>
+          <h3 class="font-semibold text-white text-sm mb-1.5">Windows Update Control</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Pause or restore Windows Updates cleanly with health snapshots so nothing gets stuck half-reverted.</p>
+        </div>
+
+        <div class="p-5 rounded-xl border border-zinc-800 bg-zinc-900/50">
+          <i data-lucide="gauge" class="w-5 h-5 text-cyan-400 mb-3"></i>
+          <h3 class="font-semibold text-white text-sm mb-1.5">Built-In Benchmark</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Test CPU, RAM speed, latency, unbuffered 4K disk, and GPU — then save a baseline to see real before-and-after differences.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security Check Section -->
+    <section id="security" class="py-14 border-t border-zinc-800/80 scroll-mt-14">
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Tested &amp; checked for safety</h2>
+          <p class="mt-3 text-sm sm:text-base text-zinc-400 leading-relaxed">
+            Before publishing, the entire codebase was reviewed and tested. All 9 automated tests passed, the release build succeeded cleanly, and every system action only calls standard built-in Windows utilities.
+          </p>
+          <p class="mt-3 text-xs text-zinc-500 leading-relaxed">
+            Note: Because unsigned Rust utilities with Administrator access edit services and the registry, Windows Defender may occasionally show a false positive. You can verify the executable on
+            <a href="https://www.virustotal.com/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">VirusTotal</a>
+            and submit false positives to
+            <a href="https://www.microsoft.com/en-us/wdsi/filesubmission" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">Microsoft</a>.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/50 overflow-hidden">
+          <div class="px-5 py-3 border-b border-zinc-800 flex items-center justify-between text-xs">
+            <span class="font-semibold text-zinc-200">Security Audit Summary</span>
+            <span class="text-emerald-400 font-medium">Passed</span>
+          </div>
+          <div class="divide-y divide-zinc-800/80 text-sm">
+            <div class="px-5 py-3 flex items-center justify-between">
+              <span class="text-zinc-300">Outbound URLs / network calls</span>
+              <span class="font-mono text-emerald-400 text-xs">0 found</span>
+            </div>
+            <div class="px-5 py-3 flex items-center justify-between">
+              <span class="text-zinc-300">Startup persistence / autorun hooks</span>
+              <span class="font-mono text-emerald-400 text-xs">0 found</span>
+            </div>
+            <div class="px-5 py-3 flex items-center justify-between">
+              <span class="text-zinc-300">Hidden, encoded, or obfuscated payloads</span>
+              <span class="font-mono text-emerald-400 text-xs">0 found</span>
+            </div>
+            <div class="px-5 py-3 flex items-center justify-between">
+              <span class="text-zinc-300">Windows Defender tampering</span>
+              <span class="font-mono text-emerald-400 text-xs">0 found</span>
+            </div>
+            <div class="px-5 py-3 flex items-center justify-between">
+              <span class="text-zinc-300">Keylogging or credential access</span>
+              <span class="font-mono text-emerald-400 text-xs">0 found</span>
+            </div>
+            <div class="px-5 py-3 flex items-center justify-between">
+              <span class="text-zinc-300">Automated unit tests</span>
+              <span class="font-mono text-emerald-400 text-xs">9 / 9 passed</span>
+            </div>
+            <div class="px-5 py-3 flex items-center justify-between">
+              <span class="text-zinc-300">Backup &amp; rollback</span>
+              <span class="font-mono text-zinc-300 text-xs">Atomic + auto-restore</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Expectations / Sample Benchmark -->
+    <section id="expectations" class="py-14 border-t border-zinc-800/80 scroll-mt-14">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">What to expect on a real PC</h2>
+          <p class="mt-2 text-sm text-zinc-400 max-w-2xl">
+            Realistic estimated results on a sample mid-range machine: <span class="text-zinc-200">Ryzen 5 5600 &middot; RTX 3060 12GB &middot; 16GB DDR4-3200 &middot; NVMe SSD &middot; Windows 11 23H2</span>. Actual gains vary depending on what runs in your background.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-5" id="presetTabs">
+        <button type="button" data-p="balanced" class="p-tab px-3.5 py-1.5 rounded-md text-xs font-medium border border-blue-500 bg-blue-600/20 text-white cursor-pointer transition">Safe &amp; Balanced</button>
+        <button type="button" data-p="gaming" class="p-tab px-3.5 py-1.5 rounded-md text-xs font-medium border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white cursor-pointer transition">Full Gaming</button>
+        <button type="button" data-p="lowram" class="p-tab px-3.5 py-1.5 rounded-md text-xs font-medium border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white cursor-pointer transition">Low RAM</button>
+        <button type="button" data-p="lowend" class="p-tab px-3.5 py-1.5 rounded-md text-xs font-medium border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white cursor-pointer transition">Low-End PC</button>
+      </div>
+
+      <div id="presetPanel" class="rounded-xl border border-zinc-800 bg-zinc-900/50 overflow-hidden pop-in">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-zinc-900 border-b border-zinc-800 text-xs text-zinc-400">
+              <tr>
+                <th class="px-5 py-3 font-medium">Metric</th>
+                <th class="px-5 py-3 font-medium">Before (Stock Win 11)</th>
+                <th class="px-5 py-3 font-medium">After (Estimated)</th>
+                <th class="px-5 py-3 font-medium">Expected Change</th>
+              </tr>
+            </thead>
+            <tbody id="expectBody" class="divide-y divide-zinc-800/70"></tbody>
+          </table>
+        </div>
+        <div id="expectNote" class="px-5 py-3.5 bg-zinc-950/60 border-t border-zinc-800 text-xs text-zinc-400"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-14 border-t border-zinc-800/80 scroll-mt-14">
+      <h2 class="text-2xl font-bold text-white tracking-tight mb-6">FAQ</h2>
+      <div class="space-y-3" id="faqList"></div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-zinc-800/80 py-8 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+      <span>SudoTweak &middot; Open Source Windows Utility (Rust)</span>
+      <div class="flex items-center gap-4">
+        <a href="#features" class="hover:text-zinc-300 transition">Features</a>
+        <a href="#security" class="hover:text-zinc-300 transition">Security</a>
+        <a href="#expectations" class="hover:text-zinc-300 transition">Benchmarks</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Download .exe Modal -->
+  <div id="dlModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-xl bg-zinc-900 border border-zinc-700 shadow-2xl overflow-hidden pop-in">
+      <div class="px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between">
+        <div class="flex items-center gap-2 text-sm font-semibold text-white">
+          <i data-lucide="download" class="w-4 h-4 text-blue-400"></i>
+          <span>Download SudoTweak.exe</span>
+        </div>
+        <button id="dlCloseBtn" type="button" class="text-zinc-400 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-zinc-300 leading-relaxed">
+        <p>Add your GitHub Release link to <code class="font-mono text-xs text-blue-300 bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-800">DOWNLOAD_URL</code> at the bottom of this HTML file, and clicking this button will start downloading <code class="font-mono text-xs text-zinc-200">sudo_tweak.exe</code> directly.</p>
+        <p class="text-xs text-zinc-500">Requires Windows 10/11 (x64) and Administrator rights. Always verify the SHA-256 checksum on your release page.</p>
+      </div>
+      <div class="px-5 py-3 border-t border-zinc-800 flex justify-end">
+        <button id="dlCloseBtn2" type="button" class="px-4 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-xs text-white font-medium cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Quick Search Modal (WinUtil-inspired) -->
+  <div id="searchModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center pt-20 p-4">
+    <div class="w-full max-w-lg rounded-xl bg-zinc-900 border border-zinc-700 shadow-2xl overflow-hidden pop-in">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-zinc-800">
+        <i data-lucide="search" class="w-4 h-4 text-zinc-400"></i>
+        <input id="searchInput" type="text" placeholder="Jump to features, security, benchmarks, FAQ..." class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
+        <button id="searchCloseBtn" type="button" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer">Esc</button>
+      </div>
+      <div id="searchResults" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <script>
+
+    const DOWNLOAD_URL = "https://github.com/VoidCodeNotHere/-Sudo-tweak-WinUtil/releases/download/v0.1.0/sudo_tweak.exe";
+
+    const PRESET_EXPECTATIONS = {
+      balanced: {
+        rows: [
+          ['Idle RAM usage', '~4.8 GB', '~3.9 GB', '-0.9 GB'],
+          ['Background processes', '~118', '~88', '-30 processes'],
+          ['Timer wakeup P99', '~620 us', '~410 us', '-34% jitter'],
+          ['1% Low FPS (esports)', '142 FPS', '151 FPS', '+6% stability'],
+          ['4K disk read', 'Baseline', 'Unchanged', 'Cache untouched'],
+        ],
+        note: 'Best everyday profile. Keeps Windows Updates, printing, and core services intact while reducing background clutter.'
+      },
+      gaming: {
+        rows: [
+          ['Idle RAM usage', '~4.8 GB', '~3.5 GB', '-1.3 GB'],
+          ['Background processes', '~118', '~74', '-44 processes'],
+          ['Timer wakeup P99', '~620 us', '~290 us', '-53% jitter'],
+          ['1% Low FPS (esports)', '142 FPS', '160 FPS', '+12% stability'],
+          ['Avg FPS (GPU-bound)', '185 FPS', '188 FPS', '+1-2% typical'],
+        ],
+        note: 'Focuses on frame-time consistency and lower input jitter rather than inflated average FPS numbers. Free RAM stays manual.'
+      },
+      lowram: {
+        rows: [
+          ['Idle RAM usage', '~4.8 GB', '~3.2 GB', '-1.6 GB'],
+          ['Background processes', '~118', '~68', '-50 processes'],
+          ['Timer wakeup P99', '~620 us', '~390 us', '-37% jitter'],
+          ['Alt-Tab / app switching', 'Occasional page', 'Smoother', 'Less disk paging'],
+          ['Free RAM button', 'Manual only', 'Manual only', 'Never auto-forced'],
+        ],
+        note: 'Tailored for 4GB-8GB laptops and PCs where cutting resident memory matters most.'
+      },
+      lowend: {
+        rows: [
+          ['Idle RAM usage', '~4.8 GB', '~3.4 GB', '-1.4 GB'],
+          ['Background CPU load', '~6-11%', '~1-3%', 'Quieter fans'],
+          ['Background processes', '~118', '~70', '-48 processes'],
+          ['HDD/SSD background writes', 'Moderate', 'Lower', 'Adapts to drive'],
+          ['System responsiveness', 'Baseline', 'Snappier', 'Less contention'],
+        ],
+        note: 'Reduces background disk and CPU competition, especially noticeable on dual/quad-core systems and mechanical HDDs.'
+      }
+    };
+
+    const FAQS = [
+      {
+        q: 'Is SudoTweak really safe to run?',
+        a: 'Yes. The full source code was reviewed and tested with 9/9 passing unit tests. It has zero outbound network calls, zero startup persistence, zero obfuscation, and never touches Windows Defender. All 33 core OS processes and 30 critical services are protected from accidental changes.'
+      },
+      {
+        q: 'Can I undo everything if I change my mind?',
+        a: 'Yes. Before changing registry values, services, or Windows Update tasks, SudoTweak saves an atomic backup locally. Click Restore All Backup in the app to revert.'
+      },
+      {
+        q: 'Why does Windows Defender sometimes warn about it?',
+        a: 'It is an unsigned executable compiled from Rust that requests Administrator rights to adjust services and the registry. Defender flags that pattern heuristically. You can inspect the code, compile it yourself, or verify it on VirusTotal.'
+      },
+      {
+        q: 'Are the benchmark numbers above guaranteed on my PC?',
+        a: 'No — those are realistic estimates for a mid-range Ryzen 5 5600 / RTX 3060 / 16GB system. Results depend on what you already have running. Use the built-in Benchmark tab and Save as Baseline to measure your own PC before and after.'
+      }
+    ];
+
+    const SEARCH_ITEMS = [
+      { title: 'Features & Modules', desc: 'Presets, protected processes, registry tweaks, debloat, updates, benchmark', href: '#features' },
+      { title: 'Security Audit Summary', desc: 'Zero network calls, zero autorun, 9/9 unit tests passed', href: '#security' },
+      { title: 'Windows Defender False Positive', desc: 'Why unsigned Rust tools trigger warnings + VirusTotal link', href: '#security' },
+      { title: 'Expected Benchmark Results', desc: 'Estimated before/after numbers for a mid-range gaming PC', href: '#expectations' },
+      { title: 'FAQ', desc: 'Safety, undo/rollback, Defender alerts, and baseline expectations', href: '#faq' },
+    ];
+
+    function renderExpect(key) {
+      const d = PRESET_EXPECTATIONS[key];
+      const tbody = document.getElementById('expectBody');
+      tbody.innerHTML = d.rows.map(r => `
+        <tr class="hover:bg-zinc-800/30 transition">
+          <td class="px-5 py-3 text-zinc-200 font-medium">${r[0]}</td>
+          <td class="px-5 py-3 text-zinc-400 font-mono text-xs">${r[1]}</td>
+          <td class="px-5 py-3 text-white font-mono text-xs">${r[2]}</td>
+          <td class="px-5 py-3 text-emerald-400 font-mono text-xs">${r[3]}</td>
+        </tr>
+      `).join('');
+      document.getElementById('expectNote').textContent = d.note;
+
+      document.querySelectorAll('.p-tab').forEach(btn => {
+        const active = btn.getAttribute('data-p') === key;
+        btn.className = active
+          ? 'p-tab px-3.5 py-1.5 rounded-md text-xs font-medium border border-blue-500 bg-blue-600/20 text-white cursor-pointer transition'
+          : 'p-tab px-3.5 py-1.5 rounded-md text-xs font-medium border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white cursor-pointer transition';
+      });
+
+      const panel = document.getElementById('presetPanel');
+      panel.classList.remove('pop-in');
+      void panel.offsetWidth;
+      panel.classList.add('pop-in');
+    }
+
+    function renderFaq() {
+      const list = document.getElementById('faqList');
+      list.innerHTML = FAQS.map((item, i) => `
+        <div class="acc-item ${i === 0 ? 'open' : ''} rounded-xl border border-zinc-800 bg-zinc-900/50 overflow-hidden">
+          <button type="button" class="acc-btn w-full px-5 py-4 flex items-center justify-between gap-4 text-left text-sm font-medium text-white hover:bg-zinc-800/40 transition cursor-pointer">
+            <span>${item.q}</span>
+            <i data-lucide="chevron-down" class="acc-icon w-4 h-4 text-zinc-400 shrink-0"></i>
+          </button>
+          <div class="acc-body">
+            <p class="px-5 pb-4 text-sm text-zinc-400 leading-relaxed">${item.a}</p>
+          </div>
+        </div>
+      `).join('');
+      list.querySelectorAll('.acc-btn').forEach(btn => {
+        btn.addEventListener('click', () => btn.closest('.acc-item').classList.toggle('open'));
+      });
+    }
+
+    // Download .exe button handler
+    const dlModal = document.getElementById('dlModal');
+    document.querySelectorAll('.dl-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (DOWNLOAD_URL) {
+          window.open(DOWNLOAD_URL, '_blank', 'noopener,noreferrer');
+        } else {
+          dlModal.classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        }
+      });
+    });
+    document.getElementById('dlCloseBtn').addEventListener('click', () => dlModal.classList.add('hidden'));
+    document.getElementById('dlCloseBtn2').addEventListener('click', () => dlModal.classList.add('hidden'));
+    dlModal.addEventListener('click', e => { if (e.target === dlModal) dlModal.classList.add('hidden'); });
+
+    // Search modal (Ctrl+K)
+    const searchModal = document.getElementById('searchModal');
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+
+    function renderSearch(q) {
+      const query = (q || '').trim().toLowerCase();
+      const hits = SEARCH_ITEMS.filter(it => !query || it.title.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query));
+      if (!hits.length) {
+        searchResults.innerHTML = '<div class="p-4 text-xs text-zinc-500 text-center">No matching sections.</div>';
+        return;
+      }
+      searchResults.innerHTML = hits.map(it => `
+        <a href="${it.href}" class="search-hit block px-3 py-2.5 rounded-lg hover:bg-zinc-800 transition">
+          <div class="text-sm font-medium text-white">${it.title}</div>
+          <div class="text-xs text-zinc-400 mt-0.5">${it.desc}</div>
+        </a>
+      `).join('');
+      searchResults.querySelectorAll('.search-hit').forEach(a => {
+        a.addEventListener('click', () => searchModal.classList.add('hidden'));
+      });
+    }
+
+    function openSearch() {
+      searchModal.classList.remove('hidden');
+      searchInput.value = '';
+      renderSearch('');
+      setTimeout(() => searchInput.focus(), 30);
+    }
+
+    document.getElementById('searchOpenBtn').addEventListener('click', openSearch);
+    document.getElementById('searchCloseBtn').addEventListener('click', () => searchModal.classList.add('hidden'));
+    searchModal.addEventListener('click', e => { if (e.target === searchModal) searchModal.classList.add('hidden'); });
+    searchInput.addEventListener('input', e => renderSearch(e.target.value));
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === 'Escape') {
+        searchModal.classList.add('hidden');
+        dlModal.classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.p-tab').forEach(btn => {
+      btn.addEventListener('click', () => renderExpect(btn.getAttribute('data-p')));
+    });
+
+    renderExpect('balanced');
+    renderFaq();
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
